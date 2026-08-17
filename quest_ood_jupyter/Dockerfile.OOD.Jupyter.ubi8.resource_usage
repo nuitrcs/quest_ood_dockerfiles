@@ -10,7 +10,7 @@ RUN bash Miniforge3-$(uname)-$(uname -m).sh -b -p /miniconda
 RUN rm Miniforge3-$(uname)-$(uname -m).sh
 
 # Install Jupyter into the base environment
-RUN eval "$(/miniconda/bin/conda shell.bash hook)" && mamba install -c conda-forge jupyterlab jupyter-server-proxy notebook=6 ipykernel quarto 'jupyter-resource-usage<1.0.0' --yes && python3 -m pip install jupyterlab-quarto
+RUN eval "$(/miniconda/bin/conda shell.bash hook)" && mamba install -c conda-forge jupyterlab jupyter-server-proxy notebook=6 ipykernel quarto 'jupyter-resource-usage<1.0.0' nb_conda_kernels --yes && python3 -m pip install jupyterlab-quarto
 
 # container needs to know which jupyter 
 ENV PATH="/miniconda/bin:${PATH}"
