@@ -1,0 +1,83 @@
+FROM juliagianninircds/quest_ood_dockerfiles_base:ubuntu2204
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+ARG name="meshalyzer-all-quest-oood"
+ARG description="Image containing meshalyzer and ood dependencies"
+
+## Note: you need to clone this into your Docker build directory 
+## https://git.opencarp.org/openCARP/meshalyzer/-/tree/272ade317cc3d452a92dc3ba6c18babbbd6b50c1/
+
+### MESHALYZER DPES ###
+#https://git.opencarp.org/openCARP/meshalyzer/-/blob/master/docker/Dockerfile-deps?ref_type=heads
+##################
+
+LABEL name=${name} \
+      maintainer=${maintainer} \
+      description=${description}
+
+ARG GID=1000
+ARG UID=1000
+ARG UNAME=meshalyzer
+
+RUN groupadd --gid $GID --non-unique $UNAME
+RUN useradd --create-home --non-unique --shell /bin/bash --uid $UID --gid $GID $UNAME
+
+# Required to install tzdata
+RUN ln -fs /usr/share/zoneinfo/Europe/Berlin /etc/localtime
+
+# Install required packages
+RUN apt -y update && DEBIAN_FRONTEND=noninteractive apt -y install \
+    build-essential \
+    cmake \
+    curl \
+    file \
+    freeglut3-dev \
+    gcc \
+    g++ \
+    git \
+    libegl-dev \
+    libegl1 \
+    libfreetype-dev \
+    libglew-dev \
+    libgomp1 \
+    libhdf5-dev \
+    libjpeg-dev \
+    libopengl-dev \
+    libpng-dev \
+    make \
+    qtbase5-dev \
+    libvtk9-dev \
+ && apt clean \
+ && rm -rf /tmp/* /var/cache/apt/archives
+
+# install fltk from source as it's not yet available via apt in Ubunutu LTS versions 
+ RUN git clone https://github.com/fltk/fltk.git \
+ && cd fltk \
+ && git checkout release-1.4.4\
+ && mkdir build && cd build \
+ && cmake .. \
+ && make \
+ && make install
+
+RUN gcc --version | head -1
+
+### MESHALYZER ###
+#https://git.opencarp.org/openCARP/meshalyzer/-/blob/master/Dockerfile?ref_type=heads
+##################
+
+
+WORKDIR /meshalyzer
+COPY . .
+
+RUN ./appimage/build.sh
+RUN cd $(ls | grep build) && make install
+
+USER $UNAME
+ENTRYPOINT ["meshalyzer"]
+
+
+#### ####
+
+
+
